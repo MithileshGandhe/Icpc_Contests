@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICPC Asia Kanpur Regional 2025 — Onsite Simulation</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #171e2e; --panel2: #1e2639; --line: #2a344c;
+    --text: #e6ebf5; --muted: #8b96ad; --accent: #4da3ff;
+    --ac: #1f9d55; --first: #0b6b34; --wa: #c0392b; --pend: #2d6cdf; --me: #3a2f0b; --meline: #f5c542;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 "Segoe UI", Roboto, Arial, sans-serif; }
+  header { position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, #121a2b, #0f1420); border-bottom: 1px solid var(--line); padding: 10px 18px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .title h1 { margin: 0; font-size: 18px; letter-spacing: .3px; }
+  .title .sub { color: var(--muted); font-size: 12px; }
+  .clock { margin-left: auto; text-align: right; }
+  .clock .remain { font: 700 34px/1 Consolas, "Courier New", monospace; letter-spacing: 1px; }
+  .clock .elapsed { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .progress { width: 100%; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; position: relative; }
+  .progress .bar { height: 100%; background: var(--accent); width: 0; transition: width .5s linear; }
+  .progress .freeze-mark { position: absolute; left: 80%; top: 0; bottom: 0; width: 2px; background: #9fd3ff; }
+  .banner { padding: 8px 18px; text-align: center; font-weight: 600; display: none; }
+  .banner.frozen { display: block; background: #12396b; color: #cfe6ff; }
+  .banner.final { display: block; background: #1d4d2c; color: #d6ffe2; }
+  .banner.pre { display: block; background: var(--panel2); color: var(--muted); }
+  main { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 16px 18px; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .card h2 { margin: 0; padding: 10px 14px; font-size: 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .setup { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  input[type=text] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 14px; width: 100%; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .35; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #04121f; font-weight: 700; padding: 10px; }
+  button.ac { background: #17402a; border-color: #237a47; }
+  button.wa { background: #43201c; border-color: #7a2f27; }
+  button.danger { color: #ff9b8f; }
+  .plist { list-style: none; margin: 0; padding: 0; }
+  .plist li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .plist li:last-child { border-bottom: 0; }
+  .plist .let { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #111; font-size: 13px; }
+  .plist a { color: var(--text); text-decoration: none; }
+  .plist a:hover { color: var(--accent); text-decoration: underline; }
+  .plist .meta { color: var(--muted); font-size: 12px; }
+  .plist .acts { display: flex; gap: 4px; }
+  .plist li.solved { background: rgba(31,157,85,.12); }
+  .mystats { padding: 12px 14px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
+  .mystats .v { font: 700 22px/1.1 Consolas, monospace; }
+  .mystats .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .foot { padding: 10px 14px; display: flex; gap: 8px; justify-content: space-between; color: var(--muted); font-size: 12px; align-items: center; }
+  .board-wrap { overflow-x: auto; }
+  table { border-collapse: separate; border-spacing: 0 2px; width: 100%; }
+  thead th { position: sticky; top: 0; background: var(--panel); z-index: 5; padding: 8px 4px; font-size: 12px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+  thead th.pcol { min-width: 64px; }
+  .phead { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .phead .let { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #111; }
+  .phead .cnt { font: 11px Consolas, monospace; color: var(--muted); }
+  tbody tr { background: var(--panel); }
+  tbody tr:nth-child(even) { background: #151b2a; }
+  tbody td { padding: 3px 2px; text-align: center; white-space: nowrap; }
+  td.rank { font: 700 15px Consolas, monospace; width: 46px; }
+  td.team { text-align: left; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+  td.team .n { font-weight: 600; }
+  td.team .u { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  td.solved { font: 700 16px Consolas, monospace; width: 48px; }
+  td.pen { font: 13px Consolas, monospace; color: var(--muted); width: 70px; }
+  .cell { border-radius: 4px; padding: 3px 2px; font: 12px/1.15 Consolas, monospace; min-height: 34px; display: flex; flex-direction: column; justify-content: center; }
+  .cell .t { font-weight: 700; font-size: 11px; letter-spacing: -.2px; }
+  .cell.ac { background: var(--ac); }
+  .cell.first { background: var(--first); box-shadow: inset 0 0 0 2px #5df29a; }
+  .cell.wa { background: var(--wa); }
+  .cell.pend { background: var(--pend); }
+  .cell.none { background: transparent; }
+  tr.me { background: var(--me) !important; outline: 2px solid var(--meline); outline-offset: -2px; }
+  tr.me td.team .n::after { content: "  (YOU)"; color: var(--meline); font-size: 11px; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; background: var(--c); }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 50; }
+  .modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 24px 28px; text-align: center; max-width: 420px; }
+  .modal .big { font: 800 54px/1 Consolas, monospace; color: var(--meline); margin: 10px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>The 2025 ICPC Asia Kanpur Regional Contest</h1>
+    <div class="sub">Onsite simulation · 5 hours · 11 problems · scoreboard freezes at 4:00</div>
+  </div>
+  <div class="clock">
+    <div class="remain" id="remain">05:00:00</div>
+    <div class="elapsed" id="elapsedTxt">Not started</div>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div><div class="freeze-mark" title="Freeze at 4:00"></div></div>
+</header>
+<div class="banner pre" id="banner">Contest has not started. Enter your team name and press Start.</div>
+
+<main>
+  <div class="side">
+    <div class="card" id="setupCard">
+      <h2>Your team</h2>
+      <div class="setup">
+        <input type="text" id="teamName" placeholder="Team name" maxlength="60">
+        <input type="text" id="teamInst" placeholder="Institution (optional)" maxlength="80">
+        <button class="primary" id="startBtn">Start contest (5:00:00)</button>
+        <div class="muted" style="font-size:12px">The timer starts when you press Start and keeps running if you refresh or close the tab. The problem list appears once the contest begins.</div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="myCard">
+      <h2><span id="myName">Team</span><span class="muted" id="myRankSmall"></span></h2>
+      <div class="mystats">
+        <div><div class="v" id="myRank">–</div><div class="k">Rank</div></div>
+        <div><div class="v" id="mySolved">0</div><div class="k">Solved</div></div>
+        <div><div class="v" id="myPen">0</div><div class="k">Penalty (min)</div></div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="probCard">
+      <h2>Problems <span class="muted" style="font-weight:400;font-size:12px">−1 / +1 WA &nbsp;·&nbsp; ✓ AC</span></h2>
+      <ul class="plist" id="plist"></ul>
+      <div class="foot">
+        <button id="findMe">Scroll to my team</button>
+        <button class="danger" id="resetBtn">Reset contest</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Standings <span class="muted" id="boardInfo" style="font-weight:400;font-size:12px"></span></h2>
+    <div class="board-wrap">
+      <table>
+        <thead><tr id="headRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--first)">First to solve</span>
+      <span style="--c:var(--ac)">Solved (accepted at hh:mm:ss, +wrong tries)</span>
+      <span style="--c:var(--wa)">Attempted, not solved</span>
+      <span style="--c:var(--pend)">Pending (submitted after freeze)</span>
+      <span class="muted" style="--c:transparent">Header: solved / submissions</span>
+    </div>
+  </div>
+</main>
+
+<div class="modal hidden" id="finalModal">
+  <div class="box">
+    <div class="muted">Contest over · Scoreboard unfrozen</div>
+    <div class="big" id="finalRank">#–</div>
+    <div id="finalLine"></div>
+    <div style="margin-top:16px"><button class="primary" id="closeModal">View final standings</button></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const DUR = 5 * 3600, FREEZE = 4 * 3600, WA_PEN = 20 * 60;
+  const PROBLEMS = [
+    ["A", "Array Balancing", "ARRAYBAL"], ["B", "Bicycle Coloring", "BICYCLE"],
+    ["C", "Edge Elimination", "EDGELIM"], ["D", "Empty Intersection", "EMPTYINT"],
+    ["E", "Merging Maximum", "MXMRG"], ["F", "Minimize Minimum", "MINMIN"],
+    ["G", "Penny Pinching", "PENPIN"], ["H", "Prefix Game", "PREGAME"],
+    ["I", "Prefix MEX Equation", "PREMXQ"], ["J", "Recursion", "RECN"],
+    ["K", "Tree Hail Conjecture", "TREEHAILCO"],
+  ];
+  const BALLOON = ["#ff5c5c","#ffa64d","#ffe14d","#7ee36b","#3fd0c9","#4da3ff","#9b7bff","#ff7bd5","#ffffff","#c49a6c","#b7c0cc"];
+  const NP = PROBLEMS.length;
+  const { teams: TEAMS, subs: SUBS } = window.CONTEST_DATA;
+  const ME = -1;
+
+  // ---------- persistent state ----------
+  const KEY = "icpc-kanpur-2025-sim";
+  const qs = new URLSearchParams(location.search);
+  let S = JSON.parse(localStorage.getItem(KEY) || "null") || { start: null, name: "", inst: "", events: [], speed: 1, seenFinal: false };
+  if (qs.has("speed") && !S.start) S.speed = Math.max(1, +qs.get("speed") || 1); // testing aid: ?speed=60
+  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+  const elapsed = () => S.start == null ? 0 : Math.min(DUR, Math.max(0, (Date.now() - S.start) / 1000 * S.speed));
+  const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`; };
+
+  // ---------- scoreboard computation ----------
+  // phase: "pre" | "live" | "frozen" | "final"
+  function phaseAt(t) { if (S.start == null) return "pre"; if (t >= DUR) return "final"; if (t >= FREEZE) return "frozen"; return "live"; }
+
+  function computeBoard(t, phase) {
+    const reveal = phase === "final" ? DUR : Math.min(t, FREEZE); // what is publicly visible for other teams
+    const rows = [];
+    const mk = (id, name, inst) => ({ id, name, inst, cells: Array.from({ length: NP }, () => ({ wa: 0, ac: null, pend: 0 })), solved: 0, pen: 0, last: 0 });
+    const byId = new Map();
+    TEAMS.forEach((tm, i) => { const r = mk(i, tm.n, tm.i); rows.push(r); byId.set(i, r); });
+    const me = S.start != null ? mk(ME, S.name || "My Team", S.inst || "") : null;
+    if (me) { rows.push(me); byId.set(ME, me); }
+
+    const head = Array.from({ length: NP }, () => ({ ac: 0, tot: 0 }));
+    const firstSolve = Array(NP).fill(Infinity);
+
+    const all = SUBS.map(s => ({ team: s[0], p: s[1], ok: s[2] === 1, t: s[3] }));
+    if (me) for (const e of S.events) all.push({ team: ME, p: e.p, ok: e.ok, t: e.t });
+    all.sort((a, b) => a.t - b.t);
+
+    for (const s of all) {
+      if (s.t > t) break;
+      const r = byId.get(s.team), c = r.cells[s.p];
+      if (c.ac != null) continue;
+      const visible = s.team === ME || s.t < reveal;   // you always know your own verdicts
+      if (s.t < reveal || (phase === "final")) { head[s.p].tot++; if (s.ok) head[s.p].ac++; }
+      else if (s.team === ME && s.t < FREEZE) { head[s.p].tot++; if (s.ok) head[s.p].ac++; }
+      if (!visible) { c.pend++; continue; }
+      if (s.ok) { c.ac = s.t; if (s.t < firstSolve[s.p]) firstSolve[s.p] = s.t; }
+      else c.wa++;
+    }
+    for (const r of rows) {
+      r.cells.forEach((c, p) => {
+        if (c.ac != null) { r.solved++; r.pen += c.ac + c.wa * WA_PEN; r.last = Math.max(r.last, c.ac); c.first = c.ac === firstSolve[p]; }
+      });
+    }
+    rows.sort((a, b) => b.solved - a.solved || a.pen - b.pen || a.last - b.last || (a.id === ME ? -1 : b.id === ME ? 1 : a.name.localeCompare(b.name)));
+    let rank = 0;
+    rows.forEach((r, i) => {
+      const prev = rows[i - 1];
+      if (!prev || prev.solved !== r.solved || prev.pen !== r.pen) rank = i + 1;
+      r.rank = r.solved ? rank : rows.findIndex(x => x.solved === 0) + 1;
+    });
+    return { rows, head };
+  }
+
+  // ---------- rendering ----------
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const rowEls = new Map();
+  let lastSig = "", lastPhase = null;
+
+  function renderHead(head, phase) {
+    const showNames = phase !== "pre";
+    $("headRow").innerHTML = `<th>Rank</th><th style="text-align:left">Team</th><th>Solved</th><th>Penalty</th>` +
+      PROBLEMS.map(([L, title], p) => `<th class="pcol" title="${showNames ? esc(L + " - " + title) : esc(L)}"><div class="phead"><div class="let" style="background:${BALLOON[p]}">${L}</div><div class="cnt">${head[p].ac}/${head[p].tot}</div></div></th>`).join("");
+  }
+
+  function cellHtml(c) {
+    if (c.ac != null) return `<div class="cell ${c.first ? "first" : "ac"}"><span class="t">${fmt(c.ac)}</span><span>${c.wa ? "+" + c.wa : "+"}</span></div>`;
+    if (c.pend) return `<div class="cell pend"><span class="t">?</span><span>${c.wa ? c.wa + "+" : ""}${c.pend} ${c.pend + c.wa > 1 ? "tries" : "try"}</span></div>`;
+    if (c.wa) return `<div class="cell wa"><span class="t">−${c.wa}</span><span>${c.wa > 1 ? "tries" : "try"}</span></div>`;
+    return `<div class="cell none"></div>`;
+  }
+
+  function renderBody(rows) {
+    const tbody = $("tbody");
+    // FLIP: record old positions
+    const before = new Map();
+    for (const [id, el] of rowEls) before.set(id, el.getBoundingClientRect().top);
+    const seen = new Set();
+    rows.forEach(r => {
+      seen.add(r.id);
+      let el = rowEls.get(r.id);
+      if (!el) { el = document.createElement("tr"); rowEls.set(r.id, el); if (r.id === ME) el.className = "me"; }
+      const html = `<td class="rank">${r.rank}</td><td class="team"><div class="n">${esc(r.name)}</div><div class="u">${esc(r.inst)}</div></td>` +
+        `<td class="solved">${r.solved}</td><td class="pen" title="${r.pen} s">${Math.floor(r.pen / 60)}</td>` +
+        r.cells.map(c => `<td>${cellHtml(c)}</td>`).join("");
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }
+      tbody.appendChild(el); // reorders
+    });
+    for (const [id, el] of rowEls) if (!seen.has(id)) { el.remove(); rowEls.delete(id); }
+    // FLIP: animate rows that moved
+    for (const [id, el] of rowEls) {
+      const old = before.get(id); if (old == null) continue;
+      const dy = old - el.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) {
+        el.style.transition = "none"; el.style.transform = `translateY(${dy}px)`;
+        requestAnimationFrame(() => { el.style.transition = "transform .8s ease"; el.style.transform = ""; });
+      }
+    }
+  }
+
+  function renderProblems(board, phase, t) {
+    const show = phase !== "pre";
+    $("probCard").classList.toggle("hidden", !show);
+    $("myCard").classList.toggle("hidden", !show);
+    $("setupCard").classList.toggle("hidden", show);
+    if (!show) return;
+    const me = board.rows.find(r => r.id === ME);
+    $("myName").textContent = S.name || "My Team";
+    $("myRank").textContent = me.rank;
+    $("mySolved").textContent = me.solved;
+    $("myPen").textContent = Math.floor(me.pen / 60);
+    $("myRankSmall").textContent = phase === "frozen" ? "rank vs. frozen board" : phase === "final" ? "final" : "";
+    const over = phase === "final";
+    const plHtml = PROBLEMS.map(([L, title, code], p) => {
+      const c = me.cells[p];
+      const solved = c.ac != null;
+      const meta = solved ? `Solved at ${fmt(c.ac)} · ${c.wa} wrong (+${c.wa * 20} min)` : c.wa ? `${c.wa} wrong ${c.wa > 1 ? "tries" : "try"}` : "";
+      return `<li class="${solved ? "solved" : ""}">
+        <div class="let" style="background:${BALLOON[p]}">${L}</div>
+        <div><a href="https://www.codechef.com/problems/${code}" target="_blank" rel="noopener">${esc(title)}</a><div class="meta">${meta}</div></div>
+        <div class="acts">
+          <button data-act="unwa" data-p="${p}" title="Remove last wrong attempt" ${solved || over || !c.wa ? "disabled" : ""}>−1</button>
+          <button class="wa" data-act="wa" data-p="${p}" title="Add a wrong attempt now" ${solved || over ? "disabled" : ""}>+1 WA</button>
+          ${solved
+            ? `<button data-act="undo" data-p="${p}" title="Undo accepted (misclick)" ${over ? "disabled" : ""}>↶</button>`
+            : `<button class="ac" data-act="ac" data-p="${p}" title="Mark accepted at current time" ${over ? "disabled" : ""}>✓ AC</button>`}
+        </div></li>`;
+    }).join("");
+    if ($("plist")._html !== plHtml) { $("plist").innerHTML = plHtml; $("plist")._html = plHtml; }
+  }
+
+  function tick() {
+    const t = elapsed(), phase = phaseAt(t);
+    $("remain").textContent = fmt(DUR - t);
+    $("elapsedTxt").textContent = S.start == null ? "Not started" : `Elapsed ${fmt(t)}${S.speed > 1 ? `  ·  ×${S.speed} speed` : ""}`;
+    $("bar").style.width = (t / DUR * 100) + "%";
+    const banner = $("banner");
+    banner.className = "banner " + (phase === "pre" ? "pre" : phase === "frozen" ? "frozen" : phase === "final" ? "final" : "");
+    banner.textContent = phase === "pre" ? "Contest has not started. Enter your team name and press Start."
+      : phase === "frozen" ? "❄ Scoreboard frozen. Submissions made after 4:00 show as pending. Results will be revealed when the contest ends."
+      : phase === "final" ? "🏁 Contest over. Scoreboard unfrozen: final standings." : "";
+    $("remain").style.color = phase === "frozen" ? "#9fd3ff" : (DUR - t) < 600 && phase !== "final" ? "#ff8a7a" : "";
+
+    // Recompute when anything visible can change. Other teams' data changes at most once per second.
+    const sig = phase + "|" + Math.floor(t) + "|" + S.events.length + "|" + S.name;
+    if (sig === lastSig) return;
+    lastSig = sig;
+    const board = computeBoard(t, phase);
+    renderHead(board.head, phase);
+    renderBody(board.rows);
+    renderProblems(board, phase, t);
+    $("boardInfo").textContent = `${board.rows.length} teams` + (phase === "frozen" ? " · frozen at 4:00:00" : "");
+    if (phase === "final" && !S.seenFinal) showFinal(board);
+    lastPhase = phase;
+  }
+
+  function showFinal(board) {
+    const me = board.rows.find(r => r.id === ME);
+    if (!me) return;
+    $("finalRank").textContent = "#" + me.rank;
+    $("finalLine").textContent = `${me.solved} solved · ${Math.floor(me.pen / 60)} min penalty · out of ${board.rows.length} teams`;
+    $("finalModal").classList.remove("hidden");
+    S.seenFinal = true; save();
+  }
+
+  // ---------- actions ----------
+  $("teamName").value = S.name; $("teamInst").value = S.inst;
+  $("startBtn").onclick = () => {
+    const n = $("teamName").value.trim();
+    if (!n) { $("teamName").focus(); $("teamName").style.borderColor = "#c0392b"; return; }
+    S.name = n; S.inst = $("teamInst").value.trim(); S.start = Date.now(); S.events = []; S.seenFinal = false; save(); lastSig = ""; tick();
+  };
+  $("plist").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const t = elapsed(); if (phaseAt(t) === "final") return;
+    const p = +b.dataset.p, act = b.dataset.act;
+    if (act === "wa") S.events.push({ p, ok: false, t: Math.floor(t) });
+    else if (act === "ac") S.events.push({ p, ok: true, t: Math.floor(t) });
+    else if (act === "unwa") { const i = S.events.map(x => !x.ok && x.p === p).lastIndexOf(true); if (i >= 0) S.events.splice(i, 1); }
+    else if (act === "undo") { const i = S.events.findIndex(x => x.ok && x.p === p); if (i >= 0) S.events.splice(i, 1); }
+    save(); lastSig = ""; tick();
+  });
+  $("findMe").onclick = () => rowEls.get(ME)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  $("resetBtn").onclick = () => {
+    if (!confirm("Reset the contest? Your timer and marked problems will be erased.")) return;
+    S = { start: null, name: S.name, inst: S.inst, events: [], speed: 1, seenFinal: false };
+    if (qs.has("speed")) S.speed = Math.max(1, +qs.get("speed") || 1);
+    save(); lastSig = ""; lastPhase = null; tick();
+  };
+  $("closeModal").onclick = () => $("finalModal").classList.add("hidden");
+
+  tick();
+  setInterval(tick, 250);
+})();
+</script>
+</body>
+</html>
