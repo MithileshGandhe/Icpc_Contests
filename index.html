@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ICPC Asia Chennai Regional 2025 — Onsite Simulation</title>
+<title>ICPC Asia West Amritapuri Regional 2025 — Onsite Simulation</title>
 <style>
   :root {
     --bg: #0f1420; --panel: #171e2e; --panel2: #1e2639; --line: #2a344c;
@@ -94,7 +94,7 @@
 <body>
 <header>
   <div class="title">
-    <h1>The 2025 ICPC Asia Chennai Regional Contest</h1>
+    <h1>The 2025 ICPC Asia West Amritapuri Multisite Regional Contest</h1>
     <div class="sub">Onsite simulation · 5 hours · 11 problems · scoreboard freezes at 4:00</div>
   </div>
   <div class="clock">
@@ -168,12 +168,12 @@
 (() => {
   const DUR = 5 * 3600, FREEZE = 4 * 3600, WA_PEN = 20 * 60;
   const PROBLEMS = [
-    ["A", "All Distinct", "DISTRE"], ["B", "Connect 3", "CONN3"],
-    ["C", "Deletion Minimization", "MINGCDEL"], ["D", "Game of Three", "REPDIF3"],
-    ["E", "Mex and Max", "MEXMAXCT"], ["F", "Minimum Divides Maximum", "MINDIVMAX"],
-    ["G", "Palindrome and Permutation", "PALPERM"], ["H", "Robin Hood", "INCEQ"],
-    ["I", "Set Merging", "STMRG"], ["J", "Vertex Separation", "SEPV"],
-    ["K", "X Makes the Difference", "EQOPPX"],
+    ["B", "Fair Removals", "REMNSM"], ["C", "Path Pair Maximization", "MAXPRS"],
+    ["D", "Point Mirror", "MIRSWAP"], ["E", "Preventative Measures", "PAIRKDIS"],
+    ["F", "Red Green Game", "RGG"], ["G", "Score Queries", "SCQR"],
+    ["H", "Segment Elimination", "SEGELIM"], ["I", "Sequence Domination", "SEQDOM"],
+    ["J", "Varied Subsequences", "ALLDSUB"], ["K", "XOR Product MST", "XORPRODMST"],
+    ["L", "X To Y", "MAKEXY"],
   ];
   const BALLOON = ["#ff5c5c","#ffa64d","#ffe14d","#7ee36b","#3fd0c9","#4da3ff","#9b7bff","#ff7bd5","#ffffff","#c49a6c","#b7c0cc"];
   const NP = PROBLEMS.length;
@@ -181,7 +181,7 @@
   const ME = -1;
 
   // ---------- persistent state ----------
-  const KEY = "icpc-chennai-2025-sim";
+  const KEY = "icpc-amritapuri-2025-sim";
   const qs = new URLSearchParams(location.search);
   let S = JSON.parse(localStorage.getItem(KEY) || "null") || { start: null, name: "LoveLeepSay", inst: "Vishwakarma Institute of Technology", events: [], speed: 1, seenFinal: false };
   if (qs.has("speed") && !S.start) S.speed = Math.max(1, +qs.get("speed") || 1); // testing aid: ?speed=60
