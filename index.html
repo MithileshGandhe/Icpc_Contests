@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ICPC Asia Kanpur Regional 2025 — Onsite Simulation</title>
+<title>ICPC Asia Chennai Regional 2025 — Onsite Simulation</title>
 <style>
   :root {
     --bg: #0f1420; --panel: #171e2e; --panel2: #1e2639; --line: #2a344c;
@@ -26,10 +26,14 @@
   .banner.final { display: block; background: #1d4d2c; color: #d6ffe2; }
   .banner.pre { display: block; background: var(--panel2); color: var(--muted); }
   main { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 16px 18px; align-items: start; }
-  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .side { position: static; max-height: none; } #plist { max-height: 60vh; } }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   .card h2 { margin: 0; padding: 10px 14px; font-size: 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-  .side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .side { position: sticky; top: 104px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 120px); }
+  #probCard { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+  #probCard.hidden { display: none; }
+  #plist { overflow-y: auto; overscroll-behavior: contain; min-height: 0; flex: 1 1 auto; }
+  #plist::-webkit-scrollbar { width: 8px; } #plist::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
   .setup { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   input[type=text] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 14px; width: 100%; }
   button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
@@ -47,6 +51,7 @@
   .plist a:hover { color: var(--accent); text-decoration: underline; }
   .plist .meta { color: var(--muted); font-size: 12px; }
   .plist .acts { display: flex; gap: 4px; }
+  .plist .acts button { white-space: nowrap; padding: 6px 8px; }
   .plist li.solved { background: rgba(31,157,85,.12); }
   .mystats { padding: 12px 14px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
   .mystats .v { font: 700 22px/1.1 Consolas, monospace; }
@@ -89,7 +94,7 @@
 <body>
 <header>
   <div class="title">
-    <h1>The 2025 ICPC Asia Kanpur Regional Contest</h1>
+    <h1>The 2025 ICPC Asia Chennai Regional Contest</h1>
     <div class="sub">Onsite simulation · 5 hours · 11 problems · scoreboard freezes at 4:00</div>
   </div>
   <div class="clock">
@@ -163,12 +168,12 @@
 (() => {
   const DUR = 5 * 3600, FREEZE = 4 * 3600, WA_PEN = 20 * 60;
   const PROBLEMS = [
-    ["A", "Array Balancing", "ARRAYBAL"], ["B", "Bicycle Coloring", "BICYCLE"],
-    ["C", "Edge Elimination", "EDGELIM"], ["D", "Empty Intersection", "EMPTYINT"],
-    ["E", "Merging Maximum", "MXMRG"], ["F", "Minimize Minimum", "MINMIN"],
-    ["G", "Penny Pinching", "PENPIN"], ["H", "Prefix Game", "PREGAME"],
-    ["I", "Prefix MEX Equation", "PREMXQ"], ["J", "Recursion", "RECN"],
-    ["K", "Tree Hail Conjecture", "TREEHAILCO"],
+    ["A", "All Distinct", "DISTRE"], ["B", "Connect 3", "CONN3"],
+    ["C", "Deletion Minimization", "MINGCDEL"], ["D", "Game of Three", "REPDIF3"],
+    ["E", "Mex and Max", "MEXMAXCT"], ["F", "Minimum Divides Maximum", "MINDIVMAX"],
+    ["G", "Palindrome and Permutation", "PALPERM"], ["H", "Robin Hood", "INCEQ"],
+    ["I", "Set Merging", "STMRG"], ["J", "Vertex Separation", "SEPV"],
+    ["K", "X Makes the Difference", "EQOPPX"],
   ];
   const BALLOON = ["#ff5c5c","#ffa64d","#ffe14d","#7ee36b","#3fd0c9","#4da3ff","#9b7bff","#ff7bd5","#ffffff","#c49a6c","#b7c0cc"];
   const NP = PROBLEMS.length;
@@ -176,9 +181,9 @@
   const ME = -1;
 
   // ---------- persistent state ----------
-  const KEY = "icpc-kanpur-2025-sim";
+  const KEY = "icpc-chennai-2025-sim";
   const qs = new URLSearchParams(location.search);
-  let S = JSON.parse(localStorage.getItem(KEY) || "null") || { start: null, name: "", inst: "", events: [], speed: 1, seenFinal: false };
+  let S = JSON.parse(localStorage.getItem(KEY) || "null") || { start: null, name: "LoveLeepSay", inst: "Vishwakarma Institute of Technology", events: [], speed: 1, seenFinal: false };
   if (qs.has("speed") && !S.start) S.speed = Math.max(1, +qs.get("speed") || 1); // testing aid: ?speed=60
   const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
@@ -344,7 +349,7 @@
   }
 
   // ---------- actions ----------
-  $("teamName").value = S.name; $("teamInst").value = S.inst;
+  $("teamName").value = S.name || "LoveLeepSay"; $("teamInst").value = S.inst || "Vishwakarma Institute of Technology";
   $("startBtn").onclick = () => {
     const n = $("teamName").value.trim();
     if (!n) { $("teamName").focus(); $("teamName").style.borderColor = "#c0392b"; return; }
