@@ -143,7 +143,6 @@
       <span style="--c:var(--first)">First to solve</span>
       <span style="--c:var(--ac)">Solved (accepted at hh:mm:ss, +wrong tries)</span>
       <span style="--c:var(--wa)">Attempted, not solved</span>
-      <span style="--c:var(--pend)">Pending (submitted after freeze)</span>
       <span class="muted" style="--c:transparent">Header: solved / submissions</span>
     </div>
   </div>
@@ -189,10 +188,11 @@
   // phase: "pre" | "live" | "frozen" | "final"
   function phaseAt(t) { if (S.start == null) return "pre"; if (t >= DUR) return "final"; if (t >= FREEZE) return "frozen"; return "live"; }
 
+  // Public scoreboard: live until 4:00, then frozen exactly as it was at 4:00 for every team, including yours.
+  // Everything submitted in the last hour is applied only when the contest ends.
   function computeBoard(t, phase) {
-    const reveal = phase === "final" ? DUR : Math.min(t, FREEZE); // what is publicly visible for other teams
     const rows = [];
-    const mk = (id, name, inst) => ({ id, name, inst, cells: Array.from({ length: NP }, () => ({ wa: 0, ac: null, pend: 0 })), solved: 0, pen: 0, last: 0 });
+    const mk = (id, name, inst) => ({ id, name, inst, cells: Array.from({ length: NP }, () => ({ wa: 0, ac: null })), solved: 0, pen: 0, last: 0 });
     const byId = new Map();
     TEAMS.forEach((tm, i) => { const r = mk(i, tm.n, tm.i); rows.push(r); byId.set(i, r); });
     const me = S.start != null ? mk(ME, S.name || "My Team", S.inst || "") : null;
@@ -206,13 +206,10 @@
     all.sort((a, b) => a.t - b.t);
 
     for (const s of all) {
-      if (s.t > t) break;
+      if (phase !== "final" && (s.t > t || s.t >= FREEZE)) break;
       const r = byId.get(s.team), c = r.cells[s.p];
       if (c.ac != null) continue;
-      const visible = s.team === ME || s.t < reveal;   // you always know your own verdicts
-      if (s.t < reveal || (phase === "final")) { head[s.p].tot++; if (s.ok) head[s.p].ac++; }
-      else if (s.team === ME && s.t < FREEZE) { head[s.p].tot++; if (s.ok) head[s.p].ac++; }
-      if (!visible) { c.pend++; continue; }
+      head[s.p].tot++; if (s.ok) head[s.p].ac++;
       if (s.ok) { c.ac = s.t; if (s.t < firstSolve[s.p]) firstSolve[s.p] = s.t; }
       else c.wa++;
     }
@@ -245,7 +242,6 @@
 
   function cellHtml(c) {
     if (c.ac != null) return `<div class="cell ${c.first ? "first" : "ac"}"><span class="t">${fmt(c.ac)}</span><span>${c.wa ? "+" + c.wa : "+"}</span></div>`;
-    if (c.pend) return `<div class="cell pend"><span class="t">?</span><span>${c.wa ? c.wa + "+" : ""}${c.pend} ${c.pend + c.wa > 1 ? "tries" : "try"}</span></div>`;
     if (c.wa) return `<div class="cell wa"><span class="t">−${c.wa}</span><span>${c.wa > 1 ? "tries" : "try"}</span></div>`;
     return `<div class="cell none"></div>`;
   }
@@ -278,6 +274,18 @@
     }
   }
 
+  // Your own verdicts as you recorded them (private). After 4:00 they show here but not on the board.
+  function myCells(t) {
+    const cells = Array.from({ length: NP }, () => ({ wa: 0, ac: null }));
+    for (const e of [...S.events].sort((a, b) => a.t - b.t)) {
+      if (e.t > t) continue;
+      const c = cells[e.p];
+      if (c.ac != null) continue;
+      if (e.ok) c.ac = e.t; else c.wa++;
+    }
+    return cells;
+  }
+
   function renderProblems(board, phase, t) {
     const show = phase !== "pre";
     $("probCard").classList.toggle("hidden", !show);
@@ -289,12 +297,14 @@
     $("myRank").textContent = me.rank;
     $("mySolved").textContent = me.solved;
     $("myPen").textContent = Math.floor(me.pen / 60);
-    $("myRankSmall").textContent = phase === "frozen" ? "rank vs. frozen board" : phase === "final" ? "final" : "";
+    $("myRankSmall").textContent = phase === "frozen" ? "frozen at 4:00" : phase === "final" ? "final" : "";
     const over = phase === "final";
+    const mine = myCells(t);
+    const hiddenNote = phase === "frozen" ? " · shown at end" : "";
     const plHtml = PROBLEMS.map(([L, title, code], p) => {
-      const c = me.cells[p];
+      const c = mine[p];
       const solved = c.ac != null;
-      const meta = solved ? `Solved at ${fmt(c.ac)} · ${c.wa} wrong (+${c.wa * 20} min)` : c.wa ? `${c.wa} wrong ${c.wa > 1 ? "tries" : "try"}` : "";
+      const meta = solved ? `Solved at ${fmt(c.ac)} · ${c.wa} wrong (+${c.wa * 20} min)${c.ac >= FREEZE ? hiddenNote : ""}` : c.wa ? `${c.wa} wrong ${c.wa > 1 ? "tries" : "try"}` : "";
       return `<li class="${solved ? "solved" : ""}">
         <div class="let" style="background:${BALLOON[p]}">${L}</div>
         <div><a href="https://www.codechef.com/problems/${code}" target="_blank" rel="noopener">${esc(title)}</a><div class="meta">${meta}</div></div>
@@ -317,7 +327,7 @@
     const banner = $("banner");
     banner.className = "banner " + (phase === "pre" ? "pre" : phase === "frozen" ? "frozen" : phase === "final" ? "final" : "");
     banner.textContent = phase === "pre" ? "Contest has not started. Enter your team name and press Start."
-      : phase === "frozen" ? "❄ Scoreboard frozen. Submissions made after 4:00 show as pending. Results will be revealed when the contest ends."
+      : phase === "frozen" ? "❄ Scoreboard frozen at 4:00. Nothing on it changes until the contest ends, not even your own submissions. They are recorded and appear in the final standings."
       : phase === "final" ? "🏁 Contest over. Scoreboard unfrozen: final standings." : "";
     $("remain").style.color = phase === "frozen" ? "#9fd3ff" : (DUR - t) < 600 && phase !== "final" ? "#ff8a7a" : "";
 
