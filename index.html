@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ICPC Asia West Amritapuri Regional 2025 — Onsite Simulation</title>
+<title>ICPC Asia Chennai Regional 2026 — Onsite Simulation</title>
 <style>
   :root {
     --bg: #0f1420; --panel: #171e2e; --panel2: #1e2639; --line: #2a344c;
@@ -101,8 +101,8 @@
 <body>
 <header>
   <div class="title">
-    <h1>The 2025 ICPC Asia West Amritapuri Multisite Regional Contest</h1>
-    <div class="sub">Onsite simulation · 5 hours · 11 problems · scoreboard freezes at 4:00</div>
+    <h1>The 2026 ICPC Asia Chennai Regional Contest</h1>
+    <div class="sub">Onsite simulation · 5 hours · 13 problems · scoreboard freezes at 4:00 · solved problems and penalties are official, solve times reconstructed</div>
   </div>
   <div class="clock">
     <div class="remain" id="remain">05:00:00</div>
@@ -196,20 +196,21 @@
 (() => {
   const DUR = 5 * 3600, FREEZE = 4 * 3600, WA_PEN = 20 * 60;
   const PROBLEMS = [
-    ["B", "Fair Removals", "REMNSM"], ["C", "Path Pair Maximization", "MAXPRS"],
-    ["D", "Point Mirror", "MIRSWAP"], ["E", "Preventative Measures", "PAIRKDIS"],
-    ["F", "Red Green Game", "RGG"], ["G", "Score Queries", "SCQR"],
-    ["H", "Segment Elimination", "SEGELIM"], ["I", "Sequence Domination", "SEQDOM"],
-    ["J", "Varied Subsequences", "ALLDSUB"], ["K", "XOR Product MST", "XORPRODMST"],
-    ["L", "X To Y", "MAKEXY"],
+    ["A", "Auction", "A"], ["B", "Candlelight", "B"],
+    ["C", "Distinct Counts", "C"], ["D", "Intersection of Pairs", "D"],
+    ["E", "Not Coprime", "E"], ["F", "Pairwise Differences", "F"],
+    ["G", "Palindromic Substrings", "G"], ["H", "Push Apart", "H"],
+    ["I", "Rainbow Paths", "I"], ["J", "Range Assignments", "J"],
+    ["K", "Replace with MEX", "K"], ["L", "Tree Generation", "L"],
+    ["M", "Twin Routes", "M"],
   ];
-  const BALLOON = ["#ff5c5c","#ffa64d","#ffe14d","#7ee36b","#3fd0c9","#4da3ff","#9b7bff","#ff7bd5","#ffffff","#c49a6c","#b7c0cc"];
+  const BALLOON = ["#ff5c5c","#ffa64d","#ffe14d","#7ee36b","#3fd0c9","#4da3ff","#9b7bff","#ff7bd5","#ffffff","#c49a6c","#b7c0cc","#ff9e9e","#9fe0c4"];
   const NP = PROBLEMS.length;
   const { teams: TEAMS, subs: SUBS } = window.CONTEST_DATA;
   const ME = -1;
 
   // ---------- persistent state ----------
-  const KEY = "icpc-amritapuri-2025-sim";
+  const KEY = "icpc-chennai-2026-sim";
   const qs = new URLSearchParams(location.search);
   let S = JSON.parse(localStorage.getItem(KEY) || "null") || { start: null, name: "LoveLeepSay", inst: "Vishwakarma Institute of Technology", events: [], speed: 1, seenFinal: false };
   if (qs.has("speed") && !S.start) S.speed = Math.max(1, +qs.get("speed") || 1); // testing aid: ?speed=60
@@ -342,7 +343,7 @@
       const meta = solved ? `Solved at ${fmt(c.ac)} · ${c.wa} wrong (+${c.wa * 20} min)${c.ac >= FREEZE ? hiddenNote : ""}` : c.wa ? `${c.wa} wrong ${c.wa > 1 ? "tries" : "try"}` : "";
       return `<li class="${solved ? "solved" : ""}">
         <div class="let" style="background:${BALLOON[p]}">${L}</div>
-        <div><a href="https://www.codechef.com/problems/${code}" target="_blank" rel="noopener">${esc(title)}</a><div class="meta">${meta}</div></div>
+        <div><a href="https://codeforces.com/gym/106897/problem/${code}" target="_blank" rel="noopener">${esc(title)}</a><div class="meta">${meta}</div></div>
         <div class="acts">
           <button data-act="unwa" data-p="${p}" title="Remove last wrong attempt" ${solved || over || !c.wa ? "disabled" : ""}>−1</button>
           <button class="wa" data-act="wa" data-p="${p}" title="Add a wrong attempt now" ${solved || over ? "disabled" : ""}>+1 WA</button>
